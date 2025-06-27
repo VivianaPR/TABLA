@@ -66,7 +66,10 @@ type Column = {
   key: string;
   label: string;
   hasModal?: boolean;
-  renderComponent?: (row: any) => React.ReactNode;
+  truncateText?: boolean;
+  sorter?: boolean;
+  renderComponent?: (row: Record<string, any>) => React.ReactNode;
+  redirectTo?: (row: Record<string, any>) => string;
 };
 ```
 
