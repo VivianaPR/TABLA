@@ -21,6 +21,7 @@ function App() {
   const [data, setData] = useState<data[]>([]);
   const [limit, setLimit] = useState(30);
   const [skip, setSkip] = useState(0);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
 
 
   const columns = [
@@ -64,6 +65,42 @@ function App() {
 
     fetchData();
   }, []);
+
+
+  const fetchMoreData = async () => {
+    if (isLoadingMore) return;
+    setIsLoadingMore(true);
+
+    try {
+      const response = await fetch(`https://dummyjson.com/users?limit=${limit}&skip=${skip}`);
+      const json = await response.json();
+
+      if (json.users?.length > 0) {
+        const formatted = json.users.map((user: any) => ({
+          firstName: user.firstName,
+          lastName: user.lastName,
+          maidenName: user.maidenName,
+          age: user.age,
+          gender: user.gender,
+          email: user.email,
+          phone: user.phone,
+          username: user.username,
+          password: user.password,
+          birthDate: user.birthDate,
+        }));
+
+        setData((prevData) => [...prevData, ...formatted]);
+        setSkip((prev) => prev + 1);
+      } else {
+        console.log("🚫 No hay más usuarios para cargar");
+      }
+    } catch (error) {
+      console.error("Error al cargar más usuarios:", error);
+    } finally {
+      setIsLoadingMore(false); // ✅ se libera el estado siempre
+    }
+  };
+
 
   // const columns = [
   //   { key: "no_orden", label: "No de Orden", hasModal: true },
@@ -163,6 +200,7 @@ function App() {
                 title="Subdirección de Evaluación de Riesgo"
                 subtitle="Órdenes de trabajo"
                 enableColumnSorter={true}
+                onLoadMore={fetchMoreData}
               />
             </VentanaLienzo>
           }

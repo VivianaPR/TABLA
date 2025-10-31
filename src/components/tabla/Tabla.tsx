@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Button, FormControl, FormGroup, Table } from "react-bootstrap";
 import { FaGrip } from "react-icons/fa6"; // FaEllipsis, FaGripLines
 import { useNavigate } from "react-router-dom";
@@ -27,6 +27,7 @@ interface TablaProps {
   handleCellClick: (column: any, row: Record<string, any>) => void;
   totalDias?: number;
   isShared: boolean;
+  onLoadMore?: () => void;
 
   //
   enableColumnSearch: boolean;
@@ -50,12 +51,17 @@ const Tabla: React.FC<TablaProps> = ({
   enableColumnSearch,
   columnSearch,
   handleColumnSearch,
-  enableColumnSorter
+  enableColumnSorter,
+  onLoadMore
 }) => {
   const [sortConfig, setSortConfig] = useState<{ key: string | null; direction: "asc" | "desc" | null }>({
     key: null,
     direction: null
   });
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+
+
 
 
   const getBackgroundAndTextColor = (diasHabiles: number) => {
@@ -74,19 +80,33 @@ const Tabla: React.FC<TablaProps> = ({
 
   const handleScroll = (event: React.UIEvent<HTMLDivElement>) => {
     const { scrollTop, clientHeight, scrollHeight } = event.currentTarget;
-    if (scrollHeight - scrollTop <= clientHeight + 50 && hasMoreData) {
-      setVisibleData((prev: any) => {
-        const newVisibleData = prev + 5;
-        if (newVisibleData >= displayedData.length) {
-          console.log('aqui es donde se puede hacer el otro fetch para cargar más datos');
 
-          // setHasMoreData(false);
-        }
-        console.log('Scroll event triggered4');
-        return Math.min(newVisibleData, displayedData.length);
+    console.log({
+      scrollTop,
+      clientHeight,
+      scrollHeight,
+      diff: scrollHeight - scrollTop - clientHeight
+    });
+
+    // si estamos al final del scroll...
+    if (scrollHeight - scrollTop <= clientHeight + 50) {
+      console.log("➡ Scroll al final detectado");
+
+      // Aumenta el número visible si aún quedan datos locales
+      setVisibleData((prev: any) => {
+        const newVisible = prev + 5;
+        return Math.min(newVisible, displayedData.length);
       });
+
+      // Si estamos cerca del final Y el scroll sigue bajando, pedir más
+      if (displayedData.length - visibleData < 5 && onLoadMore) {
+        console.log("🚀 Pidiendo más datos al servidor...");
+        onLoadMore();
+      }
     }
   };
+
+
 
   // Función para manejar el botón de sorting
   const handleSort = (key: string) => {
@@ -149,7 +169,7 @@ const Tabla: React.FC<TablaProps> = ({
 
   return (
     <div className="table_container">
-      <div className="table-scroll" onScroll={handleScroll}>
+      <div className="table-scroll" ref={scrollRef} onScroll={handleScroll}>
         <Table striped hover>
           <thead>
             <tr>

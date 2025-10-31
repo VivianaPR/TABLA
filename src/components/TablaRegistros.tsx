@@ -38,6 +38,7 @@ interface TableProps {
   closeModalOut?: boolean;
   enableColumnSearch?: boolean;
   enableColumnSorter?: boolean;
+  onLoadMore?: () => Promise<void>;
 }
 
 const getCurrentYear = (): number => {
@@ -65,7 +66,8 @@ const TablaRegistros: React.FC<TableProps> = ({
   isLoading,
   closeModalOut = true,
   enableColumnSearch = false,
-  enableColumnSorter = false
+  enableColumnSorter = false,
+  onLoadMore
 }) => {
 
   const [searchTerm, setSearchTerm] = useState<string>("");
@@ -218,6 +220,7 @@ const TablaRegistros: React.FC<TableProps> = ({
             columnSearch={columnSearch}
             handleColumnSearch={handleColumnSearch}
             enableColumnSorter={enableColumnSorter}
+            onLoadMore={onLoadMore}
           />
           <div className="d-flex justify-content-between">
             <div className="data-unp">
