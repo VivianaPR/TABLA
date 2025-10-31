@@ -60,10 +60,6 @@ const Tabla: React.FC<TablaProps> = ({
   });
   const scrollRef = useRef<HTMLDivElement>(null);
 
-
-
-
-
   const getBackgroundAndTextColor = (diasHabiles: number) => {
     if (totalDias) {
       const porcentaje = (diasHabiles / totalDias) * 100;
@@ -78,33 +74,31 @@ const Tabla: React.FC<TablaProps> = ({
     return { backgroundColor: "transparent", color: "inherit" };
   };
 
-  const handleScroll = (event: React.UIEvent<HTMLDivElement>) => {
-    const { scrollTop, clientHeight, scrollHeight } = event.currentTarget;
+  const handleScroll = async (event: React.UIEvent<HTMLDivElement>) => {
+    const container = event.currentTarget;
+    const { scrollTop, clientHeight, scrollHeight } = container;
 
-    console.log({
-      scrollTop,
-      clientHeight,
-      scrollHeight,
-      diff: scrollHeight - scrollTop - clientHeight
-    });
-
-    // si estamos al final del scroll...
     if (scrollHeight - scrollTop <= clientHeight + 50) {
-      console.log("➡ Scroll al final detectado");
+      // Mostrar más datos locales primero
+      setVisibleData((prev: number) => Math.min(prev + 10, displayedData.length));
 
-      // Aumenta el número visible si aún quedan datos locales
-      setVisibleData((prev: any) => {
-        const newVisible = prev + 5;
-        return Math.min(newVisible, displayedData.length);
-      });
+      // Si ya casi no hay más locales, cargar más
+      const shouldLoadMore = displayedData.length - visibleData < 10;
+      if (shouldLoadMore && onLoadMore) {
+        const prevScrollHeight = container.scrollHeight;
+        const prevScrollTop = container.scrollTop;
 
-      // Si estamos cerca del final Y el scroll sigue bajando, pedir más
-      if (displayedData.length - visibleData < 5 && onLoadMore) {
-        console.log("🚀 Pidiendo más datos al servidor...");
-        onLoadMore();
+        await onLoadMore();
+
+        requestAnimationFrame(() => {
+          const newScrollHeight = container.scrollHeight;
+          const diff = newScrollHeight - prevScrollHeight;
+          container.scrollTop = prevScrollTop + diff;
+        });
       }
     }
   };
+
 
 
 

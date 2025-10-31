@@ -86,9 +86,14 @@ const TablaRegistros: React.FC<TableProps> = ({
 
   useEffect(() => {
     setShowMessage(data.length < 1);
-    setVisibleData(25); // Cantidad total de datos visibles
-    setHasMoreData(data.length > 25);
-  }, [searchTerm, columnSearch, data.length]);
+
+    // Solo inicializa visibleData una vez (cuando no hay datos previos)
+    setVisibleData(prev => (prev === 0 ? 25 : prev));
+
+    // Actualiza hasMoreData sin reiniciar visibleData
+    setHasMoreData(data.length > visibleData);
+  }, [searchTerm, columnSearch, data.length, visibleData]);
+
 
   // 
   // Filtro por columna
