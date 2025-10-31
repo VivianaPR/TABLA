@@ -57,6 +57,7 @@ const Tabla: React.FC<TablaProps> = ({
     direction: null
   });
 
+
   const getBackgroundAndTextColor = (diasHabiles: number) => {
     if (totalDias) {
       const porcentaje = (diasHabiles / totalDias) * 100;
@@ -72,17 +73,16 @@ const Tabla: React.FC<TablaProps> = ({
   };
 
   const handleScroll = (event: React.UIEvent<HTMLDivElement>) => {
-    console.log('Scroll event triggered');
     const { scrollTop, clientHeight, scrollHeight } = event.currentTarget;
     if (scrollHeight - scrollTop <= clientHeight + 50 && hasMoreData) {
       setVisibleData((prev: any) => {
-        console.log('Scroll event triggered222');
         const newVisibleData = prev + 5;
         if (newVisibleData >= displayedData.length) {
-          console.log('Scroll event triggered2224343');
-          setHasMoreData(false);
+          console.log('aqui es donde se puede hacer el otro fetch para cargar más datos');
+
+          // setHasMoreData(false);
         }
-        console.log('Scroll event triggered2224343');
+        console.log('Scroll event triggered4');
         return Math.min(newVisibleData, displayedData.length);
       });
     }

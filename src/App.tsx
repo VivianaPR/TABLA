@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import './App.css';
 import { VentanaLienzo } from "react-ecosistema-unp/shared"
-import { TablaRegistros } from "react-ecosistema-unp/tables"
+import { TablaRegistros } from "./components/TablaRegistros"
 import { Routes, Route } from 'react-router-dom';
 
 interface data {
@@ -19,6 +19,8 @@ interface data {
 
 function App() {
   const [data, setData] = useState<data[]>([]);
+  const [limit, setLimit] = useState(30);
+  const [skip, setSkip] = useState(0);
 
 
   const columns = [
@@ -37,7 +39,7 @@ function App() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await fetch('https://dummyjson.com/users?limit=50&skip=0');
+        const response = await fetch(`https://dummyjson.com/users?limit=${limit}&skip=${skip}`);
         const json = await response.json();
 
         // 🔹 Mapeo de datos para asegurar que solo pasen los campos necesarios
