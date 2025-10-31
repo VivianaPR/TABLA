@@ -119,16 +119,6 @@ function App() {
   // ];
 
 
-
-
-
-
-
-
-
-
-
-
   // Función para renderizar contenido dinámico en el modal
   const renderModalContent = (row: Record<string, any>, column: any) => {
     if (column.key === "no_orden") {
