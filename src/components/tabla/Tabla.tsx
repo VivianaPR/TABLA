@@ -52,13 +52,32 @@ const Tabla: React.FC<TablaProps> = ({
   columnSearch,
   handleColumnSearch,
   enableColumnSorter,
-  onLoadMore
+  onLoadMore,
+  searchTerm
 }) => {
   const [sortConfig, setSortConfig] = useState<{ key: string | null; direction: "asc" | "desc" | null }>({
     key: null,
     direction: null
   });
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // Mantiene posición de scroll al agregar nuevos datos
+    const container = scrollRef.current;
+    if (!container) return;
+
+    const scrollPos = container.scrollTop;
+    const scrollHeightBefore = container.scrollHeight;
+
+    // Pequeño timeout para esperar a que React pinte las nuevas filas
+    setTimeout(() => {
+      const scrollHeightAfter = container.scrollHeight;
+      const diff = scrollHeightAfter - scrollHeightBefore;
+      container.scrollTop = scrollPos + diff;
+    }, 50);
+  }, [displayedData.length]);
+
+
 
   const getBackgroundAndTextColor = (diasHabiles: number) => {
     if (totalDias) {
@@ -74,31 +93,25 @@ const Tabla: React.FC<TablaProps> = ({
     return { backgroundColor: "transparent", color: "inherit" };
   };
 
-  const handleScroll = async (event: React.UIEvent<HTMLDivElement>) => {
-    const container = event.currentTarget;
-    const { scrollTop, clientHeight, scrollHeight } = container;
+  const handleScroll = (event: React.UIEvent<HTMLDivElement>) => {
+    const isFiltering =
+      !!searchTerm?.trim() ||
+      Object.values(columnSearch || {}).some(v => v?.trim?.() !== "");
+    const { scrollTop, clientHeight, scrollHeight } = event.currentTarget;
 
+    // si estamos al final del scroll...
     if (scrollHeight - scrollTop <= clientHeight + 50) {
-      // Mostrar más datos locales primero
-      setVisibleData((prev: number) => Math.min(prev + 10, displayedData.length));
+      // Aumenta visibles con lo local
+      setVisibleData((prev: number) => Math.min(prev + 5, displayedData.length));
 
-      // Si ya casi no hay más locales, cargar más
-      const shouldLoadMore = displayedData.length - visibleData < 10;
-      if (shouldLoadMore && onLoadMore) {
-        const prevScrollHeight = container.scrollHeight;
-        const prevScrollTop = container.scrollTop;
+      // 🔒 NO pedir al backend si hay filtros activos
+      const fewItemsLeft = displayedData.length - visibleData < 5;
 
-        await onLoadMore();
-
-        requestAnimationFrame(() => {
-          const newScrollHeight = container.scrollHeight;
-          const diff = newScrollHeight - prevScrollHeight;
-          container.scrollTop = prevScrollTop + diff;
-        });
+      if (!isFiltering && fewItemsLeft && onLoadMore && hasMoreData) {
+        onLoadMore();
       }
     }
   };
-
 
 
 

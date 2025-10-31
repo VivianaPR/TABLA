@@ -84,15 +84,7 @@ const TablaRegistros: React.FC<TableProps> = ({
   const currentYear = getCurrentYear();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    setShowMessage(data.length < 1);
 
-    // Solo inicializa visibleData una vez (cuando no hay datos previos)
-    setVisibleData(prev => (prev === 0 ? 25 : prev));
-
-    // Actualiza hasMoreData sin reiniciar visibleData
-    setHasMoreData(data.length > visibleData);
-  }, [searchTerm, columnSearch, data.length, visibleData]);
 
 
   // 
@@ -127,6 +119,16 @@ const TablaRegistros: React.FC<TableProps> = ({
         normalizeText(String(row[column.key])).includes(normalizeText(searchTerm))
       )
     );
+
+  useEffect(() => {
+    setShowMessage(data.length < 1);
+
+    // Solo inicializa visibleData una vez (cuando no hay datos previos)
+    setVisibleData(prev => (prev === 0 ? 25 : prev));
+
+    // Actualiza hasMoreData sin reiniciar visibleData
+    setHasMoreData(data.length > visibleData);
+  }, [searchTerm, columnSearch, data.length, visibleData]);
 
   // Datos a mostrar en la tabla
   const displayedData = isColumnSearchActive ? filteredDataColumn : filteredData;
@@ -167,6 +169,8 @@ const TablaRegistros: React.FC<TableProps> = ({
       setShowModal(true);
     }
   };
+
+  const filterSignature = JSON.stringify({ searchTerm, columnSearch });
 
   return (
     <>

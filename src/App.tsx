@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './App.css';
 import { VentanaLienzo } from "react-ecosistema-unp/shared"
 import { TablaRegistros } from "./components/TablaRegistros"
@@ -37,7 +37,12 @@ function App() {
     { key: "birthDate", label: "Fecha de nacimiento" }
   ];
 
+  const hasFetched = useRef(false);
+
   useEffect(() => {
+
+    if (hasFetched.current) return;
+    hasFetched.current = true;
     const fetchData = async () => {
       try {
         const response = await fetch(`https://dummyjson.com/users?limit=${limit}&skip=${skip}`);
@@ -57,7 +62,8 @@ function App() {
           birthDate: user.birthDate,
         }));
 
-        setData(formatted);
+        setData((prevData) => [...prevData, ...formatted]);
+        setSkip((prev) => prev + 1);
       } catch (error) {
         console.error("Error al traer usuarios:", error);
       }
