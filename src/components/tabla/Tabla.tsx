@@ -52,8 +52,7 @@ const Tabla: React.FC<TablaProps> = ({
   columnSearch,
   handleColumnSearch,
   enableColumnSorter,
-  onLoadMore,
-  searchTerm
+  onLoadMore
 }) => {
   const [sortConfig, setSortConfig] = useState<{ key: string | null; direction: "asc" | "desc" | null }>({
     key: null,
@@ -62,20 +61,24 @@ const Tabla: React.FC<TablaProps> = ({
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Mantiene posición de scroll al agregar nuevos datos
     const container = scrollRef.current;
     if (!container) return;
 
+    // Guardar posición actual del scroll
     const scrollPos = container.scrollTop;
     const scrollHeightBefore = container.scrollHeight;
 
-    // Pequeño timeout para esperar a que React pinte las nuevas filas
-    setTimeout(() => {
+    // Timeout corto para esperar que React pinte las nuevas filas
+    const timeout = setTimeout(() => {
       const scrollHeightAfter = container.scrollHeight;
       const diff = scrollHeightAfter - scrollHeightBefore;
-      container.scrollTop = scrollPos + diff;
-    }, 50);
-  }, [displayedData.length]);
+
+      // ✅ Mantiene la posición, pero también fuerza actualización visual
+      container.scrollTop = scrollPos + diff * 0.5; // ajusta a mitad para evitar salto
+    }, 60);
+
+    return () => clearTimeout(timeout);
+  }, [displayedData.length, visibleData]); // 👈 importante agregar visibleData aquí
 
 
 
@@ -94,20 +97,28 @@ const Tabla: React.FC<TablaProps> = ({
   };
 
   const handleScroll = (event: React.UIEvent<HTMLDivElement>) => {
-    const isFiltering =
-      !!searchTerm?.trim() ||
-      Object.values(columnSearch || {}).some(v => v?.trim?.() !== "");
     const { scrollTop, clientHeight, scrollHeight } = event.currentTarget;
+
+    console.log({
+      scrollTop,
+      clientHeight,
+      scrollHeight,
+      diff: scrollHeight - scrollTop - clientHeight
+    });
 
     // si estamos al final del scroll...
     if (scrollHeight - scrollTop <= clientHeight + 50) {
-      // Aumenta visibles con lo local
-      setVisibleData((prev: number) => Math.min(prev + 5, displayedData.length));
+      console.log("➡ Scroll al final detectado");
 
-      // 🔒 NO pedir al backend si hay filtros activos
-      const fewItemsLeft = displayedData.length - visibleData < 5;
+      // Aumenta el número visible si aún quedan datos locales
+      setVisibleData((prev: any) => {
+        const newVisible = prev + 5;
+        return Math.min(newVisible, displayedData.length);
+      });
 
-      if (!isFiltering && fewItemsLeft && onLoadMore && hasMoreData) {
+      // Si estamos cerca del final Y el scroll sigue bajando, pedir más
+      if (displayedData.length - visibleData < 5 && onLoadMore) {
+        console.log("🚀 Pidiendo más datos al servidor...");
         onLoadMore();
       }
     }

@@ -121,14 +121,24 @@ const TablaRegistros: React.FC<TableProps> = ({
     );
 
   useEffect(() => {
+    const isFiltering =
+      Object.values(columnSearch).some(value => value.trim() !== "") ||
+      searchTerm.trim() !== "";
+
+    if (isFiltering) {
+      setVisibleData(25);
+      setHasMoreData(false);
+    } else {
+      setVisibleData(prev => Math.max(prev, 25));
+      setHasMoreData(data.length > visibleData);
+    }
+
     setShowMessage(data.length < 1);
+  }, [searchTerm, columnSearch, data, visibleData]);
 
-    // Solo inicializa visibleData una vez (cuando no hay datos previos)
-    setVisibleData(prev => (prev === 0 ? 25 : prev));
 
-    // Actualiza hasMoreData sin reiniciar visibleData
-    setHasMoreData(data.length > visibleData);
-  }, [searchTerm, columnSearch, data.length, visibleData]);
+
+
 
   // Datos a mostrar en la tabla
   const displayedData = isColumnSearchActive ? filteredDataColumn : filteredData;
