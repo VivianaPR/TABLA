@@ -4,7 +4,7 @@ import Swal from "sweetalert2";
 import { useNavigate } from "react-router-dom";
 import { Tabla } from "./tabla/Tabla";
 import { CustomModal } from "./modal/Modal";
-import { EncabezadoTabla } from "./encabezado-tabla/EncabezadoTabla";
+import { EncabezadoTabla } from "./encabezado-tabla/EncabezadoTabla.js";
 
 import noData from "../assets/animations/noData.json";
 import noInfo from "../assets/animations/noInfo.json";
@@ -83,6 +83,7 @@ const TablaRegistros: React.FC<TableProps> = ({
   const navigate = useNavigate();
 
   useEffect(() => {
+    console.log('Aqui se renderizo')
     setShowMessage(data.length < 1);
     setVisibleData(25); // Cantidad total de datos visibles
     setHasMoreData(data.length > 25);
