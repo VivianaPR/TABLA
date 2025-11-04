@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Button, FormControl, FormGroup, Table } from "react-bootstrap";
 import { FaGrip } from "react-icons/fa6"; // FaEllipsis, FaGripLines
-import { useNavigate } from "react-router-dom";
 import './Tabla.css'
 import { FaSort, FaSortDown, FaSortUp } from "react-icons/fa";
 
