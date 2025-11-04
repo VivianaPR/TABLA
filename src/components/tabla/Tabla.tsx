@@ -28,6 +28,7 @@ interface TablaProps {
   totalDias?: number;
   isShared: boolean;
   onLoadMore?: () => void;
+  isFiltering: boolean;
 
   //
   enableColumnSearch: boolean;
@@ -52,7 +53,8 @@ const Tabla: React.FC<TablaProps> = ({
   columnSearch,
   handleColumnSearch,
   enableColumnSorter,
-  onLoadMore
+  onLoadMore,
+  isFiltering
 }) => {
   const [sortConfig, setSortConfig] = useState<{ key: string | null; direction: "asc" | "desc" | null }>({
     key: null,
@@ -73,12 +75,12 @@ const Tabla: React.FC<TablaProps> = ({
       const scrollHeightAfter = container.scrollHeight;
       const diff = scrollHeightAfter - scrollHeightBefore;
 
-      // ✅ Mantiene la posición, pero también fuerza actualización visual
+      //Mantiene la posición, pero también fuerza actualización visual
       container.scrollTop = scrollPos + diff * 0.5; // ajusta a mitad para evitar salto
     }, 60);
 
     return () => clearTimeout(timeout);
-  }, [displayedData.length, visibleData]); // 👈 importante agregar visibleData aquí
+  }, [displayedData.length, visibleData]);
 
 
 
@@ -99,30 +101,28 @@ const Tabla: React.FC<TablaProps> = ({
   const handleScroll = (event: React.UIEvent<HTMLDivElement>) => {
     const { scrollTop, clientHeight, scrollHeight } = event.currentTarget;
 
-    console.log({
-      scrollTop,
-      clientHeight,
-      scrollHeight,
-      diff: scrollHeight - scrollTop - clientHeight
-    });
-
     // si estamos al final del scroll...
     if (scrollHeight - scrollTop <= clientHeight + 50) {
-      console.log("➡ Scroll al final detectado");
 
-      // Aumenta el número visible si aún quedan datos locales
+      //Siempre aumentamos visibleData localmente (para mostrar más registros del filtro o data general)
       setVisibleData((prev: any) => {
-        const newVisible = prev + 5;
+        const newVisible = prev + 10; // puedes ajustar el paso a gusto (5, 10, 20)
         return Math.min(newVisible, displayedData.length);
+
       });
 
-      // Si estamos cerca del final Y el scroll sigue bajando, pedir más
+      //Si estamos filtrando, no hacemos petición al backend
+      if (isFiltering) {
+        return;
+      }
+
+      //Solo si no hay filtros, hacemos la consulta remota
       if (displayedData.length - visibleData < 5 && onLoadMore) {
-        console.log("🚀 Pidiendo más datos al servidor...");
         onLoadMore();
       }
     }
   };
+
 
 
 
@@ -328,7 +328,7 @@ const Tabla: React.FC<TablaProps> = ({
 
             ))}
 
-            {hasMoreData && (
+            {hasMoreData && !isFiltering && (
               <tr>
                 <td colSpan={columns.length} className="text-center">
                   Cargando más datos...

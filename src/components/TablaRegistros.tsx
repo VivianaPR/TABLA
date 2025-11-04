@@ -1,4 +1,5 @@
 import React, { useState, useEffect, ReactNode } from "react";
+import { useMemo, useRef } from "react";
 import Lottie from "lottie-react";
 import Swal from "sweetalert2";
 import { useNavigate } from "react-router-dom";
@@ -107,6 +108,8 @@ const TablaRegistros: React.FC<TableProps> = ({
   // Filtro general
   // 
   const isColumnSearchActive = Object.values(columnSearch).some(value => value.trim() !== "");
+  const isFiltering = isColumnSearchActive || searchTerm.trim() !== "";
+
 
   const filteredData = data
     .slice()
@@ -120,21 +123,36 @@ const TablaRegistros: React.FC<TableProps> = ({
       )
     );
 
+  const filterSignature = useMemo(
+    () => JSON.stringify({ searchTerm, columnSearch }),
+    [searchTerm, columnSearch]
+  );
+
+
+  const prevFilterSignature = useRef<string>(filterSignature);
+
+
+
   useEffect(() => {
-    const isFiltering =
-      Object.values(columnSearch).some(value => value.trim() !== "") ||
-      searchTerm.trim() !== "";
+    const filterChanged = prevFilterSignature.current !== filterSignature;
 
     if (isFiltering) {
-      setVisibleData(25);
-      setHasMoreData(false);
+      // ✅ Reinicia visibleData solo si los filtros CAMBIARON
+      if (filterChanged) {
+        setVisibleData(25);
+      }
+      // ✅ Permitimos scroll local (sin bloquear)
+      setHasMoreData(true);
     } else {
+      // ✅ Modo normal (sin filtros): scroll infinito
       setVisibleData(prev => Math.max(prev, 25));
       setHasMoreData(data.length > visibleData);
     }
 
     setShowMessage(data.length < 1);
-  }, [searchTerm, columnSearch, data, visibleData]);
+    prevFilterSignature.current = filterSignature;
+  }, [isFiltering, filterSignature, data.length, visibleData]);
+
 
 
 
@@ -180,7 +198,6 @@ const TablaRegistros: React.FC<TableProps> = ({
     }
   };
 
-  const filterSignature = JSON.stringify({ searchTerm, columnSearch });
 
   return (
     <>
@@ -240,6 +257,7 @@ const TablaRegistros: React.FC<TableProps> = ({
             handleColumnSearch={handleColumnSearch}
             enableColumnSorter={enableColumnSorter}
             onLoadMore={onLoadMore}
+            isFiltering={isFiltering}
           />
           <div className="d-flex justify-content-between">
             <div className="data-unp">
