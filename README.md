@@ -129,6 +129,7 @@ type Column = {
 **Tipo:** `boolean`  
 **Descripción:** Si es `true`, habilita búsqueda por columnas.
 
+---
 
 ### `onLoadMore`
 
