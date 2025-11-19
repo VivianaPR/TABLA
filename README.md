@@ -129,6 +129,12 @@ type Column = {
 **Tipo:** `boolean`  
 **Descripción:** Si es `true`, habilita búsqueda por columnas.
 
+
+### `onLoadMore`
+
+**Tipo:** `() => Promise<void>`  
+**Descripción:** Función para cargar más datos en scroll infinito y paginar la solicitud al backend.
+
 ---
 
 ## 🧠 Funcionalidades Clave
@@ -159,6 +165,7 @@ type Column = {
 
 - Muestra más filas conforme se hace scroll  
 - Mejora el rendimiento en grandes volúmenes de datos
+- Permitir consumir de manera autónoma la solicitud al servició al backend y realizarla mediante el evento del scroll.
 
 ### ✨ Animaciones sin datos
 
@@ -201,6 +208,8 @@ function App() {
       items="chalecos asignados"
       dateColumnKey="dias_habiles"
       enableColumnSearch={true}
+      onLoadMore={onLoadMore}
+      isFiltering={isFiltering}
     />
   );
 }
